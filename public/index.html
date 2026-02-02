@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chat OpenAI - Interfaz</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Chat con OpenAI</h1>
+    <textarea id="prompt" placeholder="Escribe tu pregunta aquí..."></textarea>
+    <div class="controls">
+      <button id="send">Enviar</button>
+      <span id="status"></span>
+    </div>
+    <div id="response" class="response"></div>
+  </div>
+
+  <script>
+    const sendBtn = document.getElementById('send');
+    const promptEl = document.getElementById('prompt');
+    const responseEl = document.getElementById('response');
+    const statusEl = document.getElementById('status');
+
+    sendBtn.addEventListener('click', async () => {
+      const prompt = promptEl.value.trim();
+      if (!prompt) return;
+      statusEl.textContent = 'Enviando...';
+      responseEl.textContent = '';
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+        if (res.ok) responseEl.textContent = data.reply;
+        else responseEl.textContent = 'Error: ' + (data.error || res.statusText);
+      } catch (e) {
+        responseEl.textContent = 'Error: ' + e.message;
+      } finally {
+        statusEl.textContent = '';
+      }
+    });
+  </script>
+</body>
+</html>
